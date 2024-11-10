@@ -4,6 +4,8 @@
 - [pybind](https://pybind11.readthedocs.io/en/latest/basics.html#creating-bindings-for-a-simple-function)
 - ctypes
 
+### Computational Graph (计算图)
+![基于计算图的架构](https://openmlsys.github.io/_images/graph.png)
 
 ## 进阶：
 - [华盛顿大学 Deep Learning Systems](http://dlsys.cs.washington.edu/)，机器学习程序的编译过程,Apache TVM深度学习编译器
