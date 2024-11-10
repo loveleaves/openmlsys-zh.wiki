@@ -7,6 +7,12 @@
 ### Computational Graph (计算图)
 ![基于计算图的架构](https://openmlsys.github.io/_images/graph.png)
 
+**计算图**是机器学习框架的核心理念之一，了解主流机器学习框架的设计思想，有助于深入掌握这一概念，建议阅读 [TensorFlow 设计白皮书](https://arxiv.org/abs/1603.04467)、 [PyTorch计算框架设计论文](https://arxiv.org/abs/1912.01703)。
+
+图外控制流直接使用前端语言控制流，熟悉编程语言即可掌握这一方法，而**图内控制流**则相对较为复杂，建议阅读[TensorFlow控制流](http://download.tensorflow.org/paper/white_paper_tf_control_flow_implementation_2017_11_1.pdf)论文。
+
+**动态图和静态图**设计理念与实践，建议阅读[TensorFlow Eager 论文](https://arxiv.org/pdf/1903.01855.pdf)、[TensorFlow Eager Execution](https://tensorflow.google.cn/guide/eager?hl=zh-cn)示例、[TensorFlow Graph](https://tensorflow.google.cn/guide/intro_to_graphs?hl=zh-cn)理念与实践、[MindSpore动静态图](https://www.mindspore.cn/docs/programming_guide/zh-CN/r1.6/design/dynamic_graph_and_static_graph.html)概念。
+
 **Torch JIT**
 - https://github.com/louis-she/torchscript-demos
 - https://zhuanlan.zhihu.com/p/370455320
