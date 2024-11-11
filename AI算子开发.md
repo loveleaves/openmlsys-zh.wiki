@@ -1,10 +1,14 @@
 ## ML Architecture
+
 ![Interface](https://openmlsys.github.io/_images/framework-architecture.png)
+
 ### 编程接口
+
 - [pybind](https://pybind11.readthedocs.io/en/latest/basics.html#creating-bindings-for-a-simple-function)
 - ctypes
 
 ### Computational Graph (计算图)
+
 ![基于计算图的架构](https://openmlsys.github.io/_images/graph.png)
 
 **计算图**是机器学习框架的核心理念之一，了解主流机器学习框架的设计思想，有助于深入掌握这一概念，建议阅读 [TensorFlow 设计白皮书](https://arxiv.org/abs/1603.04467)、 [PyTorch计算框架设计论文](https://arxiv.org/abs/1912.01703)。
@@ -14,20 +18,26 @@
 **动态图和静态图**设计理念与实践，建议阅读[TensorFlow Eager 论文](https://arxiv.org/pdf/1903.01855.pdf)、[TensorFlow Eager Execution](https://tensorflow.google.cn/guide/eager?hl=zh-cn)示例、[TensorFlow Graph](https://tensorflow.google.cn/guide/intro_to_graphs?hl=zh-cn)理念与实践、[MindSpore动静态图](https://www.mindspore.cn/docs/programming_guide/zh-CN/r1.6/design/dynamic_graph_and_static_graph.html)概念。
 
 **Torch JIT**
+
 - https://github.com/louis-she/torchscript-demos
 - https://zhuanlan.zhihu.com/p/370455320
 
 ## AI编译器和前端技术
+
 **编译器前端基础结构**
+
 ![编译器前端基础结构](https://openmlsys.github.io/_images/%E7%BC%96%E8%AF%91%E5%99%A8%E5%89%8D%E7%AB%AF%E5%9F%BA%E7%A1%80%E6%9E%B6%E6%9E%84.svg)
 - AI编译器: [summary](https://www.bilibili.com/opus/752127856955359361?from=readlist)、[video](https://space.bilibili.com/517221395/search/video?keyword=%E7%BC%96%E8%AF%91%E5%99%A8)
 - [AI System](https://chenzomi12.github.io/03Compiler03Frontend/01Introduction.html)
 - [机器学习编译](https://mlc.ai/zh/chapter_introduction/index.html)
 
 ## 编译器后端和运行时
+
 **编译器后端总体架构简图**
+
 ![编译器后端总体架构简图](https://openmlsys.github.io/_images/compiler-backend-architecture.png)
 
 ## 进阶：
+
 - [华盛顿大学 Deep Learning Systems](http://dlsys.cs.washington.edu/)，机器学习程序的编译过程,Apache TVM深度学习编译器
 - [AI Systems 微软亚洲研究院](https://github.com/microsoft/AI-System)
