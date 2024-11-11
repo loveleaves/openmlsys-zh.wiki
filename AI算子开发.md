@@ -17,7 +17,9 @@
 - https://github.com/louis-she/torchscript-demos
 - https://zhuanlan.zhihu.com/p/370455320
 
-## 编译器前端
+## AI编译器和前端技术
+- AI编译器: [sumary](https://www.bilibili.com/opus/752127856955359361?from=readlist)、[video](https://space.bilibili.com/517221395/search/video?keyword=%E7%BC%96%E8%AF%91%E5%99%A8)
+- [AI System](https://chenzomi12.github.io/03Compiler03Frontend/01Introduction.html)
 
 ## 进阶：
 - [华盛顿大学 Deep Learning Systems](http://dlsys.cs.washington.edu/)，机器学习程序的编译过程,Apache TVM深度学习编译器
