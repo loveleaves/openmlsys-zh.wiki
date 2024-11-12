@@ -37,6 +37,18 @@
 
 ![编译器后端总体架构简图](https://openmlsys.github.io/_images/compiler-backend-architecture.png)
 
+## 硬件加速器
+
+### 算子编译器
+当前业界的算子编译器/编译框架主要有
+- TVM/Ansor [[Zheng et al., 2020]](https://openmlsys.github.io/chapter_accelerator/summary.html#zheng2020ansor)
+- MLIR [[Lattner et al., 2020]](https://openmlsys.github.io/chapter_accelerator/summary.html#lattner2020mlir)
+- 华为昇腾芯片上的TBE/AKG [[Zhao et al., 2021]](https://openmlsys.github.io/chapter_accelerator/summary.html#zhao2021akg)
+- [加速器实践](https://openmlsys.github.io/chapter_accelerator/accelerator_practise.html)
+
+## 数据处理框架
+
+
 ## 进阶：
 
 - [华盛顿大学 Deep Learning Systems](http://dlsys.cs.washington.edu/)，机器学习程序的编译过程,Apache TVM深度学习编译器
