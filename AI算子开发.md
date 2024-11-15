@@ -27,6 +27,7 @@
 **编译器前端基础结构**
 
 ![编译器前端基础结构](https://openmlsys.github.io/_images/%E7%BC%96%E8%AF%91%E5%99%A8%E5%89%8D%E7%AB%AF%E5%9F%BA%E7%A1%80%E6%9E%B6%E6%9E%84.svg)
+- 传统编译器：[video](https://www.bilibili.com/video/BV1D84y1y73v)
 - AI编译器: [summary](https://www.bilibili.com/opus/752127856955359361?from=readlist)、[video](https://space.bilibili.com/517221395/search/video?keyword=%E7%BC%96%E8%AF%91%E5%99%A8)
 - [AI System](https://chenzomi12.github.io/03Compiler03Frontend/01Introduction.html)
 - [机器学习编译](https://mlc.ai/zh/chapter_introduction/index.html)
