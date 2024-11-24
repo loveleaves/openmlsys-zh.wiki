@@ -1,4 +1,5 @@
 # hpc-learning
+> https://github.com/l0ngc/hpc-learning/blob/main/README.md
 本库用来整理HPC及相关领域的学习资料，由于个人能力有限，且HPC相关内容浩如烟海，欢迎多多提Issue并且一起维护。
 
 另外，推荐[CS自学指南](https://csdiy.wiki/)，这是一个北大老哥整理的很好的相关资源，我这里没有推荐到的，推荐去那边参考
