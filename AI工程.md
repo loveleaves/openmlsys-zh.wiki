@@ -25,6 +25,7 @@
 
 - https://github.com/louis-she/torchscript-demos
 - https://zhuanlan.zhihu.com/p/370455320
+- pytorch2.0新特性：https://www.bilibili.com/video/BV1p84y1675B
 
 ## AI编译器和前端技术
 
