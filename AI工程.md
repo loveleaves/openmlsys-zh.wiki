@@ -27,6 +27,7 @@
 - https://zhuanlan.zhihu.com/p/370455320
 - pytorch2.0新特性：https://www.bilibili.com/video/BV1p84y1675B
 - [pytorch计算图例子](https://jackiexiao.github.io/eat_pytorch_in_20_days/2.%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5/2-3%2C%E5%8A%A8%E6%80%81%E8%AE%A1%E7%AE%97%E5%9B%BE/)
+- [How Computational Graphs are Constructed in PyTorch](https://pytorch.org/blog/computational-graphs-constructed-in-pytorch/)
 
 ## AI编译器和前端技术
 
