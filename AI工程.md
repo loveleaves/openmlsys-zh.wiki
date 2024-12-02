@@ -13,7 +13,7 @@
 
 ### Computational Graph (计算图)
 
-计算图由**基本数据结构张量**（Tensor）和**基本运算单元算子**（operator）构成。在计算图中通常使用节点来表示算子，节点间的有向边（Directed Edge）来表示张量状态，同时也描述了计算间的依赖关系。
+计算图由**基本数据结构张量**（Tensor）和**基本运算单元算子**（operator）构成。在计算图中通常使用节点来表示算子，节点间的有向边（Directed Edge）来表示张量状态，同时也描述了计算间的依赖关系，通常为有向无环图DAG。
 
 ![基于计算图的架构](https://openmlsys.github.io/_images/graph.png)
 
