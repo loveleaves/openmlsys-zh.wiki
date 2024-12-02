@@ -13,6 +13,8 @@
 
 ### Computational Graph (计算图)
 
+计算图由**基本数据结构张量**（Tensor）和**基本运算单元算子**（operator）构成。在计算图中通常使用节点来表示算子，节点间的有向边（Directed Edge）来表示张量状态，同时也描述了计算间的依赖关系。
+
 ![基于计算图的架构](https://openmlsys.github.io/_images/graph.png)
 
 **计算图**是机器学习框架的核心理念之一，了解主流机器学习框架的设计思想，有助于深入掌握这一概念，建议阅读 [TensorFlow 设计白皮书](https://arxiv.org/abs/1603.04467)、 [PyTorch计算框架设计论文](https://arxiv.org/abs/1912.01703)。
