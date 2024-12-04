@@ -40,6 +40,11 @@
 - AI编译器: [summary](https://www.bilibili.com/opus/752127856955359361?from=readlist)、[video](https://space.bilibili.com/517221395/search/video?keyword=%E7%BC%96%E8%AF%91%E5%99%A8)
 - [AI System](https://chenzomi12.github.io/03Compiler03Frontend/01Introduction.html)
 - [机器学习编译](https://mlc.ai/zh/chapter_introduction/index.html)
+- [LLVM写个简易编译器1](https://blog.csdn.net/universsky2015/article/details/120559017)、[LLVM写个简易编译器2](https://zhuanlan.zhihu.com/p/407854583)
+
+### 主流编译器LLVM
+- [Getting Started with LLVM Core Libraries](https://getting-started-with-llvm-core-libraries-zh-cn.readthedocs.io/zh-cn/latest/index.html)
+- [用LLVM开发新语言](https://llvm-tutorial-cn.readthedocs.io/en/latest/index.html)
 
 ## 编译器后端和运行时
 
