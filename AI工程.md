@@ -45,6 +45,7 @@
 ### 主流编译器LLVM
 - [Getting Started with LLVM Core Libraries](https://getting-started-with-llvm-core-libraries-zh-cn.readthedocs.io/zh-cn/latest/index.html)
 - [用LLVM开发新语言](https://llvm-tutorial-cn.readthedocs.io/en/latest/index.html)
+- [LLVM写个简易编译器1](https://blog.csdn.net/universsky2015/article/details/120559017)、[LLVM写个简易编译器2](https://zhuanlan.zhihu.com/p/407854583)
 
 ## 编译器后端和运行时
 
