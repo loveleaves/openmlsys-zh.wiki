@@ -9,4 +9,5 @@
 ![pytorch architecture](https://pica.zhimg.com/v2-605a05f1f00975aa4be845da20da66ae_r.jpg)
 
 ### References
-- https://zhuanlan.zhihu.com/p/598044604
+- [一、整体预览](https://zhuanlan.zhihu.com/p/598044604)、[二、动态图原理](https://zhuanlan.zhihu.com/p/598291307)
+- [blog about pytorch](http://blog.ezyang.com/category/pytorch/) [chinese version](https://masutangu.com/2024/06/10/pytorch-code-2/)
