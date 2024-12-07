@@ -10,4 +10,5 @@
 
 ### References
 - [一、整体预览](https://zhuanlan.zhihu.com/p/598044604)、[二、动态图原理](https://zhuanlan.zhihu.com/p/598291307)
-- [blog about pytorch](http://blog.ezyang.com/category/pytorch/) [chinese version](https://masutangu.com/2024/06/10/pytorch-code-2/)
+- [blog about pytorch](http://blog.ezyang.com/category/pytorch/) [chinese version1](https://masutangu.com/2024/06/10/pytorch-code-2/) [chinese version2](https://mp.weixin.qq.com/s/8J-vsOukt7xwWQFtwnSnWw)
+- [AI部署工程师的一些看源码技巧](https://zhuanlan.zhihu.com/p/409159571)、[各种姿势的debug(从python一路debug到C++](https://mp.weixin.qq.com/s?__biz=Mzg3ODU2MzY5MA==&mid=2247485771&idx=1&sn=90474511fcfaad7cc7f612e49064e996)、[一个Tensor的生命历程](https://zhuanlan.zhihu.com/p/348179896)
