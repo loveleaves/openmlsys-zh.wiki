@@ -1,4 +1,8 @@
 # ARM SIMD
+ARM平台基于ARM v7-A架构的ARM Cortex-A系列处理器(Cortex-A5, Cortex-A7,Cortex-A8, Cortex-A9, Cortex-A15)上的NEON加速：
+- 针对C/C++语言：循环展开等编译优化，-O2启用
+- 针对NEON intrinsics：NEOM SIMD C/C++语言接口，针对架构启用V向量扩展，选择浮点处理器和ABI（application Binary Interface）接口类型
+- 针对汇编语言：内联汇编，直接操作neon指令和寄存器
 ## references
 - [NEON Programmer's Guide](https://developer.arm.com/documentation/den0018/latest)
 - [NEON-Intrinsics](https://developer.arm.com/documentation/den0018/a/NEON-Intrinsics/Introduction)
@@ -7,7 +11,7 @@
 - [移动端arm cpu优化学习笔记第4弹--内联汇编入门](https://zhuanlan.zhihu.com/p/143328317)
 - [ARM Neon Intrinsics 学习指北：从入门、进阶到学个通透](https://cloud.tencent.com/developer/article/1814183)
 ## NEON 介绍
-ARM NEON 是 ARM 架构的一种 SIMD（Single Instruction, Multiple Data）扩展，旨在加速多媒体、数字信号处理（DSP）、图像处理、音视频编解码、加密算法等高并发计算任务。NEON 是 ARMv7 （ARMv7-A只支持单精度，32x64-bit寄存器；Armv8-A AArch64支持双精度，32x128-bit寄存器）及之后版本的处理器的标准扩展，广泛用于智能手机、嵌入式设备、平板电脑以及其他移动设备中，尤其是处理需要并行化的计算密集型应用时，它能显著提高性能。
+ARM NEON 是 ARM 架构的一种 SIMD（Single Instruction, Multiple Data）扩展，旨在加速多媒体、数字信号处理（DSP）、图像处理、音视频编解码、加密算法等高并发计算任务。NEON 是 ARMv7 （ARMv7-A只支持单精度，32x64-bit寄存器；Armv8-A AArch64支持双精度，32x128-bit寄存器，针对浮点操作的Vector Floating Point，VFP）及之后版本的处理器的标准扩展，广泛用于智能手机、嵌入式设备、平板电脑以及其他移动设备中，尤其是处理需要并行化的计算密集型应用时，它能显著提高性能。
 ### 1. **SIMD (Single Instruction, Multiple Data)**  
    - **定义**：NEON 是一种 **SIMD**（单指令多数据）架构，它能够同时对多个数据元素执行相同的操作。例如，可以同时对多个像素进行加法或乘法运算。
    - **作用**：通过并行处理数据，显著提高运算速度，尤其在多媒体、视频编解码、图像处理等应用中非常有用。
