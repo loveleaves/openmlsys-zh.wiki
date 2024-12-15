@@ -3,12 +3,9 @@ ARM平台基于ARM v7-A架构的ARM Cortex-A系列处理器(Cortex-A5, Cortex-A7
 - 针对C/C++语言：循环展开等编译优化，-O2启用
 - 针对NEON intrinsics：NEOM SIMD C/C++语言接口，针对架构启用V向量扩展，选择浮点处理器和ABI（application Binary Interface）接口类型
 - 针对汇编语言：内联汇编，直接操作neon指令和寄存器
+路线：了解相应编译优化=》使用intrinsic接口，学习对应汇编代码=》内联汇编，**在编译器汇编代码基础上**（否则可能反优化）学习并优化
 ## references
 - [NEON Programmer's Guide](https://developer.arm.com/documentation/den0018/latest)
-- [NEON-Intrinsics](https://developer.arm.com/documentation/den0018/a/NEON-Intrinsics/Introduction)
-- [intrinsics检索](https://developer.arm.com/architectures/instruction-sets/intrinsics/)，用来查看接口和支持架构
-- [numpy simd](https://github.com/numpy/numpy/tree/main/numpy/_core/src/common/simd)
-- [移动端arm cpu优化学习笔记第4弹--内联汇编入门](https://zhuanlan.zhihu.com/p/143328317)
 - [ARM Neon Intrinsics 学习指北：从入门、进阶到学个通透](https://cloud.tencent.com/developer/article/1814183)
 ## NEON 介绍
 ARM NEON 是 ARM 架构的一种 SIMD（Single Instruction, Multiple Data）扩展，旨在加速多媒体、数字信号处理（DSP）、图像处理、音视频编解码、加密算法等高并发计算任务。NEON 是 ARMv7 （ARMv7-A只支持单精度，32x64-bit寄存器；Armv8-A AArch64支持双精度，32x128-bit寄存器，针对浮点操作的Vector Floating Point，VFP）及之后版本的处理器的标准扩展，广泛用于智能手机、嵌入式设备、平板电脑以及其他移动设备中，尤其是处理需要并行化的计算密集型应用时，它能显著提高性能。
@@ -99,12 +96,51 @@ ARM NEON 是 ARM 架构的一种 SIMD（Single Instruction, Multiple Data）扩�
    - **例子**：
      - **vmla**：向量乘加指令，根据掩码控制哪些元素参与计算。
 
-### 14. **浮点和整数运算混合**  
-   - **定义**：NEON 支持混合的整数和浮点运算，可以在同一指令中执行浮点数与整数之间的操作。
-   - **作用**：这为处理音视频流、图像滤波等任务提供了更强大的支持。
-   - **例子**：
-     - **vadd.f32**（浮点加法）与 **vadd.i32**（整数加法）可以用于同一应用中的不同类型数据。
+## NEON Intrinsic
+兼容armv7和v8，所以不同架构之间迁移方便，不需要改代码
+### References
+- [NEON-Intrinsics](https://developer.arm.com/documentation/den0018/a/NEON-Intrinsics/Introduction)
+- [Neon Programmer Guide for Armv8-A Coding for Neon](https://developer.arm.com/documentation/102159/0400)
+- [intrinsics检索](https://developer.arm.com/architectures/instruction-sets/intrinsics/)，用来查看接口和支持架构
+- [numpy simd](https://github.com/numpy/numpy/tree/main/numpy/_core/src/common/simd)
 
-### 15. **循环与分支优化**  
-   - **定义**：NEON 的 SIMD 操作可以在硬件层面优化循环和分支，减少分支预测失败带来的性能损失。
-   - **作用**：NEON 可以通过向量化循环来加速计算，尤其在处理大量相似操作时，显著提高性能。
+### 数据和计算指令类型的格式
+1、向量数据类型格式：`<type><size>x<number of lanes>_t`
+比如`float32x4_t`，<type>=float,<size>=32,<number of lanes>=4
+向量数据类型：
+![neon dataType](https://pic1.zhimg.com/v2-53f52ab7f2ed4bc036da228b1c55d49e_1440w.jpg)
+2、向量数组类型：`<type><size>x<number of lanes>x<length of array>_t`
+比如
+`struct int16x4x2_t
+{
+int16x4_t val[2];
+};`
+向量指令格式：`<opname><flags>_<type>`
+比如`vmulq_f32`，<opname>=vmul，<flags>=q,<type>=f32
+
+### Note
+- 普通计算逻辑考虑优化编译器优化、类型量化等
+- 循环一般用do-while的形式
+- 对于填不满指定寄存器的解决方法： leftovers
+
+## NEON 汇编
+可用`__aarch64__`宏区分是armv8，否则armv7，针对性编写代码
+
+### References
+- [移动端arm cpu优化学习笔记第4弹--内联汇编入门](https://zhuanlan.zhihu.com/p/143328317)
+
+### arm 内联汇编使用
+arm内联汇编的一般格式，[detail](https://gcc.gnu.org/onlinedocs/gcc/Using-Assembly-Language-with-C.html#Using-Assembly-Language-with-C)
+``` C
+__asm__ qualifiers ( 
+    
+    // 汇编代码部分
+    
+    : OutputOperands //在内联汇编代码中被修改的变量列表
+    : InputOperands  //在内联汇编代码中用到的变量列表
+    : Clobbers       //在内联汇编代码中用到的寄存器列表
+);
+```
+### Note
+- 先写intrinsic代码反汇编，学习编译器优化后的汇编代码，再优化
+- 预加载指令：`prfm pldl1keep, [%[arr1Ptr], #128]`
