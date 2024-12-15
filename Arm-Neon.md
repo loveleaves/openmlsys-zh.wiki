@@ -14,7 +14,28 @@ ARM平台基于ARM v7-A架构的ARM Cortex-A系列处理器(Cortex-A5, Cortex-A7
 - 图像处理算子：[Nvidia carotene](https://github.com/opencv/opencv/tree/master/3rdparty/carotene)，OpenCV third party
 
 ## 理论学习
-### 一、SIMD加速原理
+### 一、指令流水线
+**经典的五级流水线模型**
+![pipeline](https://i-blog.csdnimg.cn/blog_migrate/ab91cd03f3b7a9b5097ea25756aff47b.png)
+1、**取指（IF）**
+以程序计数器（PC）中的内容作为地址，从存储器中取出指令并放入指令寄存器（IR）；
+PC值加4（假设每条指令占4字节），指向顺序的下一条指令。
+2、**指令译码/读寄存器周期（ID）**
+对指令进行译码，并用IR中的寄存器地址去访问通用寄存器组，读出所需的操作数；
+对IR中的立即数进行扩展
+3、**执行/有效地址计算周期（EX）**
+ALU对上一个周期中准备好的操作数进行运算或处理。在这个阶段，不同类型的指令进行的操作不同。
+（1）load和store指令：ALB把指令中所指定的寄存器的内容与偏移量相加，形成访存有效地址；
+（2）寄存器-寄存器 ALU 指令：ALU按照操作码指定的操作对从通用寄存器组中读出的数据进行运算；
+（3）寄存器-立即数 ALU 指令：ALU按照操作码指定的操作对从通用寄存器组中读出的操作数和指令中给出的立即数进行运算；
+（4）分支指令：ALU把指令中给出的偏移量与PC值相加，形成转移目标的地址。同时，对在前一个周期读出的操作数进行判断，确定分支是否成功。
+4、**存储器访问/分支完成周期（MEM）**
+（1）load和store指令：load指令根据上一个周期计算出的有效地址从存储器中读出的相应的数据；store把指定的数据写入这个有效地址对应的存储单元。
+（2）分支指令：如果分支“成功”，就把前一个周期中计算好的转移目标地址送入PC。分支指令执行完成；否则，就不进行任何操作。
+5、**写回周期（WB）**
+把结果写入通用寄存器组。对于ALU运算来说，这个结果来自ALU，而对于load指令来说，这个结果来自存储器。
+
+### 二、SIMD加速原理
 [《计算机体系结构：量化研究方法》](https://github.com/QSCTech/zju-icicles/blob/master/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/%E6%95%99%E6%9D%90/%E7%AC%AC5%E7%89%88/%E8%AE%A1%E7%AE%97%E6%9C%BA%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84%EF%BC%9A%E9%87%8F%E5%8C%96%E7%A0%94%E7%A9%B6%E6%96%B9%E6%B3%95%EF%BC%88%E7%AC%AC%E4%BA%94%E7%89%88%EF%BC%89%EF%BC%88%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%89.pdf)。Neon是ARM平台的SIMD（Single Instruction Multiple Data，单指令多数据流）指令集实现，书中4.1~4.3讨论了SIMD，推荐阅读。
 ![system architecture chapters](https://ask.qcloudimg.com/http-save/yehe-4941972/ehw11ycqcn.png)
 
@@ -22,7 +43,7 @@ ARM平台基于ARM v7-A架构的ARM Cortex-A系列处理器(Cortex-A5, Cortex-A7
 （1）通过加长的寄存器减少数据的读取/写入次数，从而减少将数据读入寄存器的时间开销。例如Neon可以一次性将16个int8（16*8=128bit）数据读入专用寄存器，这一次读取时间开销，明显少于16个int8数据一个一个地读入的时间之和。写入同理。（注意不要和cache的减少访存时间的原理混淆。从cache读取余下的第2~第16个int8数据到寄存器仍然是要花费时钟周期的）。
 （2）执行SISD（single instruction, Single data，单指令流单数据流，这里可理解为标量计算）指令时，需要完成（时间开销大的）冒险（hazard）检查。既然使用SIMD指令计算，就暗示这些数据之间无依赖性，也就从指令集层面回避了不必要的时间开销。
 
-### 二、了解硬件决定的速度极限：Software Optimization Guide
+### 三、了解硬件决定的速度极限：Software Optimization Guide
 我们可能还要关心，我们所编写的Neon Intrinsics，可以将手头上硬件的性能发挥到多少水平？是否还有提升空间？这些是好问题。
 在讨论一个问题前，先插入一个使笔者拍案叫绝的相关案例：在另一本计算经典[《深入理解计算机系统》](https://github.com/Urinx/Books/blob/master/cs/%E6%B7%B1%E5%85%A5%E7%90%86%E8%A7%A3%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%B3%BB%E7%BB%9F.pdf)  （一般简称 CS:APP）的第5章 优化程序性能 中，该书作者考虑若干计算机硬件特性，将矩阵乘法连续优化了6个版本，直至优化到了该x86 CPU的吞吐量上限（注：对于某种指令，延迟latency 主要关注单条该指令的最小执行时间，吞吐量throughout主要关注单位时间内系统（一个CPU核）最多执行多少条该指令。因为AI计算的数据量比较大，我们更关注吞吐量）
 ![CS:APP 相关数据截图](https://ask.qcloudimg.com/http-save/yehe-4941972/lslylj12hb.png)
@@ -33,7 +54,7 @@ ARM平台基于ARM v7-A架构的ARM Cortex-A系列处理器(Cortex-A5, Cortex-A7
 
 理论数据有了，至于如何通过实验测试峰值，可参考BBuf的文章 如何判断算法是否有可优化空间？ （https://zhuanlan.zhihu.com/p/268925243）
 
-### 三、反汇编分析生成代码质量
+### 四、反汇编分析生成代码质量
 可通过反汇编的方式查看Intrinsics 生成的汇编是否满足预期，如果不满足预期则进行手写汇编优化。具体操作可参考梁德澎的文章 移动端arm cpu优化学习笔记第4弹--内联汇编入门（https://zhuanlan.zhihu.com/p/143328317）
 
 ## materials
