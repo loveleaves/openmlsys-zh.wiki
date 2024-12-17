@@ -18,6 +18,8 @@ OpenMP属于片上通信、跨核并行、共享存储式并行，支持跨平�
 - [并行程序设计导论](https://github.com/apachecn/huazhang-cs-books/blob/master/%E5%B9%B6%E8%A1%8C%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AF%BC%E8%AE%BA.pdf)
 - [OpenMP tutorial](https://hpc-tutorials.llnl.gov/openmp/) [github](https://github.com/LLNL/hpc-tutorials)
 - [OpenMP详细介绍专栏](https://www.cnblogs.com/lfri/p/10111315.html)
+- [OpenMP official website](https://www.openmp.org/)
+- [openMP paper](https://www1.chapman.edu/~radenski/research/papers/mergesort-pdpta11.pdf)
 
 ## 使用
 ### 编译
