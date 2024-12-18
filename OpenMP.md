@@ -10,8 +10,9 @@ OpenMP属于片上通信、跨核并行、共享存储式并行，支持跨平�
 - 基于线程的并行性
 - 显示的控制并行，极高的控制度
 - 共享变量（默认），私有变量（通过private指定），数据竞争（Race Condition）（通过critical和atomic等同步机制）
+- CPU在主存上有L1、L2、L3多级缓存，L3为多核共有，但L1和L2为每个核心私有，所以存在缓存一致性问题（False Sharing）
 - Fork-Join模型：以一个主线程开始，通过fork创建并行线程组，通过join同步合并只留下主线程。
-![fork-join](https://img2018.cnblogs.com/blog/1365470/201812/1365470-20181212225453369-1878430615.png)
+![fork-join](https://hpc-tutorials.llnl.gov/openmp/images/fork_join.gif)
 
 ## References
 - [OMP、MPI培训文档](https://hpc-sjtu.github.io/HPC_Start_Guide/%E5%B9%B6%E8%A1%8C%E8%AE%A1%E7%AE%97/openmp%E3%80%81mpi%E5%9F%B9%E8%AE%AD/#openmp)
