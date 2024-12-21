@@ -58,6 +58,17 @@ perf script -i perf.data &> perf.unfold
 # 生成火焰图
 ./flamegraph.pl perf.folded > perf.svg
 ```
+**perf简单例子-分析热点函数、指令**
+```
+# 通过-g选项保留源代码信息
+gcc -g test.c -o test
+# 通过perf record命令对test程序采样，-g表示采样调用栈
+perf record -F 999 ./test
+# 查看热点分布
+perf report
+# 查看热点函数testA中的热点指令及语句
+perf annotate --stdio --symbol=testA
+```
 
 ### Nsight computing
 - 适用语言：CUDA
