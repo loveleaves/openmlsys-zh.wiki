@@ -25,7 +25,24 @@ Perf是一个**很大的工具**，此处仅展示分析某个应用的的用法
 
 **References**
 - https://www.brendangregg.com/perf.html
+- [perf tutorial](https://perfwiki.github.io/main/)
 - [WSL2安装perf](https://blog.csdn.net/qq_17743307/article/details/123081487)
+- [perf原理及火焰图](https://zhuanlan.zhihu.com/p/530622057)
+
+**perf简单例子-程序调用栈火焰图**
+```
+perf record -F 99 -p 2347 -g -- sleep 30
+# perf record表示采集系统事件, 没有使用 -e 指定采集事件, 则默认采集 cycles(即 CPU clock 周期), -F 99 表示每秒 99 次, -p 2347 是进程号, 即对哪个进程进行分析, -g 表示记录调用栈, sleep 30 则是持续 30 秒.
+# 统计每个调用栈出现的百分比, 然后从高到低排列
+perf report -n –stdio
+# 解析perf收集的信息
+perf script -i perf.data &> perf.unfold
+# 生成折叠后的调用栈
+# 使用开源软件：https://github.com/brendangregg/FlameGraph.git
+./stackcollapse-perf.pl perf.unfold &> perf.folded
+# 生成火焰图
+./flamegraph.pl perf.folded > perf.svg
+```
 
 ### Nsight computing
 - 适用语言：CUDA
@@ -62,6 +79,6 @@ Perf是一个**很大的工具**，此处仅展示分析某个应用的的用法
 - [深入解析TAU工具](https://www.showapi.com/news/article/66c15dc24ddd79f11a0f7cee)
 
 ### HPCtoolkit
-适用语言： C、C++、CUDA
-官网：[HPCToolkit](https://github.com/HPCToolkit)
-特点：支持CUDA
+- 适用语言： C、C++、CUDA
+- 官网：[HPCToolkit](https://github.com/HPCToolkit)
+- 特点：支持CUDA
