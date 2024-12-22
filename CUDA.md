@@ -11,6 +11,7 @@ CUDA（Compute Unified Device Architecture，统⼀计算架构）是由 NVIDIA 
 - [cuda docs](https://docs.nvidia.com/cuda/index.html)、[programming-guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html)、[best-practices-guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html)
 - [CIS 5650-GPU Programming and Architecture](https://cis5650-fall-2024.github.io/)
 - [CUDA笔记](https://staskaer.github.io/2022/09/05/CUDA%E9%AB%98%E6%80%A7%E8%83%BD%E5%B9%B6%E8%A1%8C%E8%AE%A1%E7%AE%97-2/)
+- [cublas](https://docs.nvidia.com/cuda/cublas/#)、[CUDALibrarySamples](https://github.com/NVIDIA/CUDALibrarySamples)
 
 ## CUDA基础编程
 ### 核函数（Kernel function）
@@ -26,3 +27,5 @@ CUDA（Compute Unified Device Architecture，统⼀计算架构）是由 NVIDIA 
 - 4、核函数不能使用函数指针
 - 5、核函数具有异步性
 - 6、其他：核函数不支持C++的iostream
+
+### 线程模型
