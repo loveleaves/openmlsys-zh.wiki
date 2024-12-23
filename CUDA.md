@@ -8,6 +8,7 @@ CUDA（Compute Unified Device Architecture，统⼀计算架构）是由 NVIDIA 
 
 ## References
 - [《CUDA 并行程序设计-GPU 编程指南》](https://github.com/SeventhBlue/cudaLearningMaterials_2/blob/master/CUDA%E5%B9%B6%E8%A1%8C%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1-GPU%E7%BC%96%E7%A8%8B%E6%8C%87%E5%8D%97-%E9%AB%98%E6%B8%85%E6%89%AB%E6%8F%8F-%E4%B8%AD%E8%8B%B1%E6%96%87/CUDA%20Programming%20A%20Developer's%20Guide%20to%20Parallel%20Computing%20with%20GPUs.pdf) 第5、6、9章
+- https://github.com/loveleaves/ML_CPP/tree/main/ParallelFramework/CUDA
 - [cuda docs](https://docs.nvidia.com/cuda/index.html)、[programming-guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html)、[best-practices-guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html)
 - [CIS 5650-GPU Programming and Architecture](https://cis5650-fall-2024.github.io/)
 - [CUDA笔记](https://staskaer.github.io/2022/09/05/CUDA%E9%AB%98%E6%80%A7%E8%83%BD%E5%B9%B6%E8%A1%8C%E8%AE%A1%E7%AE%97-2/)
@@ -29,3 +30,6 @@ CUDA（Compute Unified Device Architecture，统⼀计算架构）是由 NVIDIA 
 - 6、其他：核函数不支持C++的iostream
 
 ### 线程模型
+- 1、线程模型结构
+- 2、线程组织管理
+- 3、网格和线程块限制
