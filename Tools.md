@@ -73,17 +73,15 @@ perf report
 perf annotate --stdio --symbol=testA
 ```
 
-### Nsight computing
-- 适用语言：CUDA
--平台：windows，Linux
+### Nsight Compute
+- 适用语言：CUDA，全部工具：https://developer.nvidia.com/tools-overview
+- nvprof，计算能力8.0以下使用
+- 平台：windows，Linux
+- 注意系统要求（如win11 ws2才支持）：https://docs.nvidia.com/nsight-compute/ReleaseNotes/index.html#system-requirements
 
 **使用方案：**
-- 1、在windows上配置Nsight Computing
-- 2、指定需要执行的cuda程序，可以远程指定
-- 3、等待运行完成，查看分析结果
-
-问题：
-- 不稳定，并不是所有程序都可以进行性能分析。
+- 1、用户界面：https://docs.nvidia.com/nsight-compute/NsightCompute/index.html
+- 2、CLI方式：https://docs.nvidia.com/nsight-compute/NsightComputeCli/index.html
 
 ### Intel VTune Profiler
 - 适用语言： 多语言支持
