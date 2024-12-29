@@ -209,7 +209,7 @@ __device__ T y[N]; // 固定长度的数组
 - 从费米架构开始，有了SM层次的L1缓存和设备（一个设备有多个SM）层次的L2缓存
 
 ### SM及其占有率
-**SM构成**
+**SM（Streaming MultiProcessor）构成**
 
 一个GPU是由多个SM构成的。一个SM包含如下资源（不同架构不一定相同）：
 - 一定数量的寄存器。
@@ -230,7 +230,7 @@ __device__ T y[N]; // 固定长度的数组
 - 以线程块block为单位，向SM分配线程块，多个线程块可被同时分配到一个可用的SM上
 - 当一个线程块被分配好后，就不可以在分配到其他上了
 
-**线程束**
+**线程束（warp）**
 - CUDA 采用单指令多线程架构管理执行线程，每32个为一组，构成一个线程束。同一个线程块中相邻的 32个线程构成一个线程束
 - 每个线程束中只能包含同一线程块中的线程
 - 线程束是GPU硬件上真正的做到了**并行**
@@ -241,3 +241,66 @@ __device__ T y[N]; // 固定长度的数组
   - 一个SM中最多能拥有的**线程块个数**
   - 一个SM中最多能拥有的**线程个数**
 - 根据寄存器、共享内存等具体架构具体分析
+
+## 高效正确地并发并行
+### 原子函数（atomic function）
+cuda提供原子函数来进行控制数据一致性读写。其中`atomicCAS`函数是比较特殊的，所有其他原子函数都可以用它实现（指定架构不支持时，但性能可能较差）。
+- Atomic APIs with `_system` suffix (example: `atomicAdd_system`) are atomic at scope `cuda::thread_scope_system` if they meet particular [conditions](https://nvidia.github.io/cccl/libcudacxx/extended_api/memory_model.html). compute capability must greater than 7.2.
+- Atomic APIs without a suffix (example: `atomicAdd`) are atomic at scope `cuda::thread_scope_device`.
+- Atomic APIs with `_block` suffix (example: `atomicAdd_block`) are atomic at scope `cuda::thread_scope_block`.
+
+![atomic](./imgs/3.png)
+
+### 线程束（warp）基本函数
+- 一个SM以32个线程为单位产生、管理、调度、执行线程。这样的32 个线程称为一个**线程束**。
+- SM执行属于单指令-多线程（single instruction, multiple thread，**SIMT**）的执行模式：在同一时刻，一个线程束中的线程只能执行一个共同的指令或者闲置。
+- 在伏特架构之前，一个线程束中的线程拥有同一个程序计数器（programcounter），但各自有不同的寄存器状态（registerstate），从而可以根据程序的逻辑判断选择不同的分支。因此当**同一个线程束**（不同的不会）中的线程顺序地执行判断语句中的不同分支时，会发生**分支发散**（branch divergence）。
+- 从**伏特架构**开始，引入了独立线程调度（independentthreadscheduling）机制。每个线程有自己的程序计数器。这使得伏特架构有了一些以前的架构所没有的新的线程束内同步与通信的模式，但导致：
+  - 增加了寄存器负担：单个线程的程序计数器一般需要使用两个寄存器。
+  - 独立线程调度机制使得假设了线程束同步（warpsynchronous）的代码变得不再安全：必须显式同步。
+- 线程束内的线程同步函数：都在一个线程束内时，可以将线程块同步函数`__syncthreads` 换成一个更加廉价的线程束同步函数`__syncwarp`。
+- [其他基本函数](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#warp-vote-functions)：
+  - 线程束表决函数（warpvotefunctions）
+  - 线程束匹配函数（warpmatchfunctions）
+  - 线程束洗牌函数（warp shuffle functions）
+  - 线程束矩阵函数（warp matrix functions）
+
+### 协作组（cooperativegroups）
+- 类似线程块和线程束同步机制的推广，它提供了更为灵活的线程协作方式，包括线程块内部的同步与协作、线程块之间的（网格级的）同步与协作及设备之间的同步与协作。
+- https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#introduction-cg
+
+## CUDA流（CUDA stream）
+### CUDA流介绍
+主要用cuda流解决**核函数外部**的并行：
+- 核函数计算与数据传输之间的并行。
+- 主机计算与数据传输之间的并行。
+- 不同的数据传输（回顾一下cudaMemcpy函数中的第4个参数）之间的并行。
+- 核函数计算与主机计算之间的并行。
+- 不同核函数之间的并行。
+
+任何CUDA操作都存在于某个CUDA流中，要么是默认流（default stream），也称为空流（null stream），要么是明确指定的非空流。
+- 在主机端产生与销毁。一个CUDA流由类型为cudaStream_t 的变量表示，`cudaStreamCreate`和`cudaStreamDestroy`创建和销毁。
+- 为了实现不同CUDA流之间的并发，主机在向某个CUDA流中发布一系列命令之后必须马上获得程序的控制权，不用等待该CUDA流中的命令在设备中执行完毕。这样，就可以通过主机产生多个相互独立的CUDA流。
+- 检查一个CUDA流中的所有操作是否都在设备中执行完毕：`cudaStreamSynchronize`同步、`cudaStreamQuery`查询
+
+### 默认流（default stream）/ 为空流（null stream）
+```
+两种调用方式：
+my_kernel<<<N_grid, N_block>>>(函数参数);
+my_kernel<<<N_grid, N_block, N_shared>>>(函数参数);
+```
+- 核函数的启动是异步的（asynchronous），或者说是非阻塞的（non-blocking），所以会host会立即执行下一条语句。该命令如果是CUDA操作不会被device立即执行，因为这是默认流中的CUDA操作，必须等待前一个CUDA操作（即核函数的调用）执行完毕才会开始执行。
+- 可以在核函数启动后放置host操作，利用前面CUDA操作完成时间。
+
+### 非默认流/非空流
+```
+调用方式：
+my_kernel<<<N_grid, N_block, N_shared, stream_id>>>(函数参数);
+my_kernel<<<N_grid,N_block, 0 ,stream_id>>>(函数参数); // 不使用动态共享内存
+# stream_id是CUDA流的编号，N_shared是核函数中使用的动态共享内存的字节数。
+```
+**用非默认CUDA流重叠核函数的执行与数据传递**
+- 要实现核函数执行与数据传输的并发（重叠），必须让这两个操作处于**不同的非默认流**，而且数据传输必须使用cudaMemcpy函数的异步版本，即`cudaMemcpyAsync`函数。异步传输由GPU中的DMA（directmemoryaccess）直接实现，不需要主机参与。
+- 在使用异步的数据传输函数时，需要将主机内存定义为不可分页内存（non-pageable memory）或者固定内存（pinned memory），在程序运行期间，其物理地址将保持不变，由`cudaMallocHost`和`cudaFreeHost`申请和释放。
+
+## 统一内存（unifiedmemory）编程
