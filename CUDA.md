@@ -14,7 +14,8 @@ CUDA（Compute Unified Device Architecture，统⼀计算架构）是由 NVIDIA 
 - [CUDA笔记](https://staskaer.github.io/2022/09/05/CUDA%E9%AB%98%E6%80%A7%E8%83%BD%E5%B9%B6%E8%A1%8C%E8%AE%A1%E7%AE%97-2/)
 - [cublas](https://docs.nvidia.com/cuda/cublas/#)、[CUDALibrarySamples](https://github.com/NVIDIA/CUDALibrarySamples)
 
-## CUDA基础编程框架
+## CUDA框架
+### 基础编程框架
 单文件example.cu编程框架
 ```c++
 header inclusion
@@ -37,6 +38,14 @@ definitions of C++ functions and CUDA kernels
 ```
 nvcc -arch=sm_XY -code=compute_XY -o example example.cu
 ```
+
+### nvcc编译工作原理
+![CUDA Compilation Trajectory](https://docs.nvidia.com/cuda/cuda-compiler-driver-nvcc/_images/cuda-compilation-from-cu-to-executable.png)
+- host code（standard C/C++ compiler）、device code（compiled into PTX/cubin）
+- CUDA程序兼容性考虑：在将源代码编译为 PTX 代码时，需要用选项-arch=compute_XY指定一个虚拟架构的计算能力，用以确定代码中能够使用的CUDA功能。在将PTX代码编译为cubin代码时，需要用选项-code=sm_ZW指定一个真实架构的计算能力，用以确定可执行文件能够使用的GPU。
+- https://docs.nvidia.com/cuda/cuda-compiler-driver-nvcc/index.html
+- [Deep Dive into Triton Internals](https://www.kapilsharma.dev/posts/deep-dive-into-triton-internals/)
+
 ### GPU设备设置
 - 1、获取GPU设备数量
 ```
@@ -67,6 +76,9 @@ cudaError_t cudaMemcpy(dst, src, count, kind);
 - cudaMemcpyDeviceToDevice，表示从设备复制到设备。
 - cudaMemcpyDefault，表示根据指针dst和src所指地址自动判断数据传输的方向。这要求系统具有统一虚拟寻址（unifiedvirtualaddressing）的功能（要求64位的主机）。
 
+### 数据同步Synchronize
+- 调用输出函数时，输出流是先存放在缓冲区的，而缓冲区不会自动刷新。只有程序遇到某种同步操作时缓冲区才会刷新。所以当要打印某个数据时，要先使用函数cudaDeviceSynchronize显式地同步主机与设备，促使缓冲区刷新。
+
 ### 核函数（Kernel function）
 - 1、核函数**在GPU上**进行**并行执行**
 - 2、注意：
@@ -90,13 +102,17 @@ cudaError_t cudaMemcpy(dst, src, count, kind);
 - 也不能同时用__host__和__global__修饰一个函数，即不能将一个函数同时定义为主机函数和核函数。
 
 ### 线程模型
-- 1、线程模型结构
-- 2、线程组织管理
-- 3、网格和线程块限制
+- 线程的组织结构是由执行配置（executionconfiguration）<<<grid_size,block_size>>>决定的。这里的grid_size（网格大小）和block_size（线程块大小），对应核函数内部的内建变量 gridDim、blockDim、blockIdx、threadIdx
+- 注意GPU系列对应框架最大允许的线程块大小，如1024
+- 线程束：线程调度、管理
 
 ## CUDA错误检查
 ### 运行时错误检测
 所有CUDA运行时API函数都是以cuda为前缀的，而且都有一个类型为cudaError_t的返回值，代表了一种错误信息。只有返回值为cudaSuccess时才代表成功地调用了API函数。
+
+### 功能正确性检查
+- 内存检查、越界访问、异常检查等
+- [checktool](./Tools.md)
 
 ## 获得GPU加速的关键
 ### CUDA事件计时
@@ -140,3 +156,88 @@ Nsight Compute，详见tools.md
 4. 整数类型的内建函数（integerintrinsics）。使用该类函数时不需要包含任何额外的头文件。
 5. 类型转换内建函数（typecasting intrinsics）。使用该类函数时不需要包含任何额外的头文件。
 6. 单指令-多数据内建函数（SIMDintrinsics）。使用该类函数时不需要包含任何额外的头文件。
+
+## 内存组织
+分层思想，平衡成本和效率（在编码中体现为高内聚、低耦合）
+![](./imgs/1.png)
+![](./imgs/2.png)
+- https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#device-variable-specifier
+- 不同硬件架构的内存编排不一定相同
+
+### 全局内存（global memory）
+- 核函数中的所有线程都能够访问其中的数据，容量是所有设备内存中最大的。基本上就是显存容量。
+- 主要为核函数提供数据，并在主机与设备及设备与设备之间传递数据。
+- host端访问数据：使用runtime接口`cudaGetSymbolAddress() / cudaGetSymbolSize() / cudaMemcpyToSymbol() / cudaMemcpyFromSymbol()`
+- 同步函数`__syncthreads()`：只是针对同一个线程块中的线程的，不同线程块中线程的执行次序依然是不确定的（不同线程块数据要保证不依赖）。
+- 在CUDA中还有一种内部构造对用户不透明的（nottransparent）全局内存，称为CUDAArray。CUDAArray使用英伟达公司不对用户公开的数据排列方式，专为纹理拾取服务。 
+
+**动态全局内存**
+- 生命周期（lifetime）不是由核函数决定的，而是由主机端决定的（cudaMalloc、cudaFree）
+
+
+**静态全局内存**
+- **静态全局内存变量**由以下方式在任何函数外部定义：
+```
+__device__ T x; // 单个变量
+__device__ T y[N]; // 固定长度的数组
+
+```
+- 在核函数中，可直接对静态全局内存变量进行访问，并不需要将它们以参数的形式传给核函数。
+
+### 常量内存（constant memory）
+- 有常量缓存的全局内存，一共仅有64KB，位于常量内存空间，核函数外部用`__constant__`定义。
+- 它的可见范围和生命周期与全局内存一样，host端访问数据与全局内存一样。
+由于有缓存，常量内存的访问速度比全局内存高，但得到高访问速度的前提是一个线程束中的线程（一个线程块中相邻的32个线程）要读取相同的常量内存数据。
+
+### 纹理内存（texture memory）和表面内存（surface memory）
+- 类似于常量内存，也是一种具有缓存的全局内存，有相同的可见范围和生命周期，而且一般仅可读（表面内存也可写）。不同的是，纹理内存和表面内存容量更大，而且使用方式和常量内存也不一样。
+- 对于计算能力5.0以上的GPU来说，将某些只读全局内存数据用`__ldg()`函数通过只读数据缓存（read-onlydatacache）读取，既可达到使用纹理内存的加速效果，又可使代码简洁。对帕斯卡架构和更高的架构来说，全局内存的读取在默认情况下就利用了__ldg()函数，所以不需要明显地使用它。
+
+### 寄存器（register）和 局部内存（local memory）
+- 存储函数入参、内建变量和临时变量等，32位。
+- 计算能力5.0~9.0的GPU，每个中都是64K的寄存器数量，Fermi架构只有32K；
+- 考虑：每个线程块使用的最大数量、每个线程的最大寄存器数量
+- 局部内存是全局内存的一部分，寄存器溢出是保存在局部内存中。
+
+### 共享内存（shared memory）
+- 和寄存器类似，存在于芯片上，具有仅次于寄存器的读写速度，`extern __shared__ float shared[]`定义，数组大小在运行时确定,或`__shared__ float shared[100]`。
+- 共享内存对整个线程块可见，其生命周期也与整个线程块一致。
+- 一个线程块中的所有线程都可以访问该线程块的共享内存变量副本，但是不能访问其他线程块的共享内存变量副本。
+- 注意避免n路bank冲突（n很大场景，类似TLB组相联）：共享内存在物理上被分为32个（刚好等于一个线程束中的线程数目，即内建变量warpSize的值）同样宽度的、能被同时访问的内存bank。在所有其他架构中，每个bank的宽度为4字节。当同一线程束内的多个线程不同时访问同一个bank中不同层的数据，该线程束对共享内存的访问就只需要一次内存事务（memory transaction）,就会发生bank冲突。
+
+### L1 和 L2 缓存
+- 从费米架构开始，有了SM层次的L1缓存和设备（一个设备有多个SM）层次的L2缓存
+
+### SM及其占有率
+**SM构成**
+
+一个GPU是由多个SM构成的。一个SM包含如下资源（不同架构不一定相同）：
+- 一定数量的寄存器。
+- 一定数量的共享内存。
+- 常量内存的缓存。
+- 纹理和表面内存的缓存。
+- L1缓存。
+- 两个（计算能力6.0）或4个（其他计算能力）线程束调度器（warpscheduler），用于在不同线程的上下文之间迅速地切换，以及为准备就绪的线程束发出执行指令。
+- 执行核心，包括：
+  - 若干整型数运算的核心（INT32）。
+  - 若干单精度浮点数运算的核心（FP32）。
+  - 若干双精度浮点数运算的核心（FP64）。
+  - 若干单精度浮点数超越函数（transcendentalfunctions）的特殊函数单元（Special Function Units，SFUs）。
+  - 若干混合精度的张量核心（tensorcores，由伏特架构引入，适用于机器学习中的低精度矩阵计算）。
+
+**SM管理**
+- GPU中每个SM都可以支持数百个线程**并发**执行
+- 以线程块block为单位，向SM分配线程块，多个线程块可被同时分配到一个可用的SM上
+- 当一个线程块被分配好后，就不可以在分配到其他上了
+
+**线程束**
+- CUDA 采用单指令多线程架构管理执行线程，每32个为一组，构成一个线程束。同一个线程块中相邻的 32个线程构成一个线程束
+- 每个线程束中只能包含同一线程块中的线程
+- 线程束是GPU硬件上真正的做到了**并行**
+
+** SM 的占有率**
+- 一般来说，要尽量让SM的占有率不小于某个值，比如%，才有可能获得较高的性能。
+- SM的理论占有率（theoreticaloccupancy）的两个指标:
+  - 一个SM中最多能拥有的**线程块个数**
+  - 一个SM中最多能拥有的**线程个数**
+- 根据寄存器、共享内存等具体架构具体分析

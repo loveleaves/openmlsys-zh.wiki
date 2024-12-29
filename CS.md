@@ -11,3 +11,6 @@
 ### 内存（Memory）
 - [What Every Programmer Should Know About Memory](https://people.freebsd.org/~lstewart/articles/cpumemory.pdf)
 - [高速缓存与一致性专栏索引](https://zhuanlan.zhihu.com/p/136300660)
+
+### 数据表示、运算和校验
+- 浮点数求和出现“大数吃小数”的现象：Kahan求和算法等

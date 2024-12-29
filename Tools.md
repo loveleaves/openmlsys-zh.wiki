@@ -73,16 +73,6 @@ perf report
 perf annotate --stdio --symbol=testA
 ```
 
-### Nsight Compute
-- 适用语言：CUDA，全部工具：https://developer.nvidia.com/tools-overview
-- nvprof，计算能力8.0以下使用
-- 平台：windows，Linux
-- 注意系统要求（如win11 ws2才支持）：https://docs.nvidia.com/nsight-compute/ReleaseNotes/index.html#system-requirements
-
-**使用方案：**
-- 1、用户界面：https://docs.nvidia.com/nsight-compute/NsightCompute/index.html
-- 2、CLI方式：https://docs.nvidia.com/nsight-compute/NsightComputeCli/index.html
-
 ### Intel VTune Profiler
 - 适用语言： 多语言支持
 - 平台： Windows、Linux
@@ -104,6 +94,23 @@ perf annotate --stdio --symbol=testA
 - [python](https://www.cs.uoregon.edu/research/tau/docs/newguide/ch03s09.html)
 - [使用性能测试工具TAU测试MPI程序记录](https://blog.csdn.net/Johnsonjjj/article/details/103731954)
 - [深入解析TAU工具](https://www.showapi.com/news/article/66c15dc24ddd79f11a0f7cee)
+
+---
+
+## GPU 分析工具
+全部工具：https://developer.nvidia.com/tools-overview
+### Nsight Compute
+- nvprof，计算能力8.0以下使用
+- 注意系统要求（如win11 ws2才支持）：[system-requirements](https://docs.nvidia.com/nsight-compute/ReleaseNotes/index.html#system-requirements)、[unknown-error-on-device-0-when-running-ncu-on-wsl](https://forums.developer.nvidia.com/t/unknown-error-on-device-0-when-running-ncu-on-wsl/313742)
+
+**使用方案：**
+- 1、用户界面：https://docs.nvidia.com/nsight-compute/NsightCompute/index.html
+- 2、CLI方式：https://docs.nvidia.com/nsight-compute/NsightComputeCli/index.html
+
+### ComputeSanitizer
+https://docs.nvidia.com/compute-sanitizer/ComputeSanitizer/index.html#id1
+- 功能正确性检查工具，包含：memcheck、racecheck、initcheck、synccheck等
+- cuda12.0以下内存检查使用[CUDA-MEMCHECK](https://developer.nvidia.com/cuda-memcheck)，以上使用ComputeSanitizer
 
 ### HPCtoolkit
 - 适用语言： C、C++、CUDA
