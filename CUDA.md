@@ -12,7 +12,7 @@ CUDA（Compute Unified Device Architecture，统⼀计算架构）是由 NVIDIA 
 - [cuda docs](https://docs.nvidia.com/cuda/index.html)、[programming-guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html)、[best-practices-guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html)
 - [CIS 5650-GPU Programming and Architecture](https://cis5650-fall-2024.github.io/)
 - [CUDA笔记](https://staskaer.github.io/2022/09/05/CUDA%E9%AB%98%E6%80%A7%E8%83%BD%E5%B9%B6%E8%A1%8C%E8%AE%A1%E7%AE%97-2/)
-- [cublas](https://docs.nvidia.com/cuda/cublas/#)、[CUDALibrarySamples](https://github.com/NVIDIA/CUDALibrarySamples)
+- [CUDALibrarySamples](https://github.com/NVIDIA/CUDALibrarySamples)
 
 ## CUDA框架
 ### 基础编程框架
@@ -304,3 +304,65 @@ my_kernel<<<N_grid,N_block, 0 ,stream_id>>>(函数参数); // 不使用动态共
 - 在使用异步的数据传输函数时，需要将主机内存定义为不可分页内存（non-pageable memory）或者固定内存（pinned memory），在程序运行期间，其物理地址将保持不变，由`cudaMallocHost`和`cudaFreeHost`申请和释放。
 
 ## 统一内存（unifiedmemory）编程
+### 介绍
+- 统一内存是一种逻辑上的概念，一种系统中的任何处理器（CPU或GPU）都可以访问，并能保证一致性的虚拟存储器。这种虚拟存储器是通过CPU和GPU各自内部集成的内存管理单元（memorymanagementunit）实现的。
+- 使用统一内存对硬件有较高的要求：不低于开普勒架构等。
+- 好处：不用手动内存传输管理；相比手动内存操作可能会有更好的性能；超量分配，类似虚拟内存策略。
+
+### 基本使用
+- 统一内存在设备中是当作全局内存使用的，而且必须在主机端定义或分配内存，而不能在设备端（核函数和`__device__`函数）定义或分配内存。
+- 动态申请：`cudaMallocManaged`
+- 静态申请：` __device____managed__int ret[1000];`
+- 数据预取：`cudaMemPrefetchAsync`
+
+## 多GPU编程
+
+## CUDA标准库
+cuda所以接口及库详见官网：[cuda docs](https://docs.nvidia.com/cuda/)、[cuda developer](https://developer.nvidia.com/cuda-zone)
+### Thrust
+类似于C++的标准模板库（standard template library）
+- [thrust](https://github.com/NVIDIA/thrust)、[NCCL](https://github.com/nvidia/cccl)
+- 数据结构：容器`thrust::host_vector<typename>`和`thrust::device_vector<typename>`
+- 算法：
+  - 1. 变换（transformation）。本书多次讨论的数组求和计算就是一种变换操作。
+  - 2. 规约（reduction）。这是本书重点讨论过的算法。
+  - 3. 前缀和（prefixsum）。下一节将详细讨论该算法。
+  - 4. 排序（sorting）与搜索（searching）。
+  - 5. 选择性复制、替换、移除、分区等重排（reordering）操作。
+
+### cuBLAS（basic linear algebra subprograms）
+基本线性代数子程序，矩阵在内存中的存储是列主序（column-major order）的Fortran 风格，而不是像C语言中是行主序（row-majororder）的。
+- [cublas](https://docs.nvidia.com/cuda/cublas/)、[blas](https://www.netlib.org/blas/)
+- cuBLAS 库包含3个API：
+  - cuBLAS API：相关数据必须在设备。
+  - cuBLASXTAPI：相关数据必须在主机。
+  - cuBLASLt API：一个专门处理矩阵乘法的API。
+### cuFFT
+快速傅里叶变换（fast Fourier transforms）
+- [cufft](https://docs.nvidia.com/cuda/cufft/index.html)
+
+### cuSPARSE
+稀疏（sparse）矩阵
+- [cusparse](https://docs.nvidia.com/cuda/cusparse/index.html)
+- cusparse提供了一些稀疏矩阵、向量和稠密矩阵、向量的运算函数。
+
+### cuSolver
+稠密（dense）矩阵和稀疏（sparse）矩阵计算库
+- cuSolver 专注于一些比较高级的线性代数方面的计算，如矩阵求逆和矩阵对角化，类似LAPACK库。基于cuBLAS和cuSPARSE两个更基础的库实现。
+- [cusolver](https://docs.nvidia.com/cuda/cusolver/)、[lapack](https://www.netlib.org/lapack/)
+- cuSolver 库由以下3个相互独立的子库组成：
+  - cuSolverDN（DeNse, DN）：一个处理稠密矩阵线性代数计算的库。
+  - cuSolverSP（SParse, SP）：一个处理稀疏矩阵的线性代数计算的库。
+  - cuSolverRF（ReFactorization, RF）：一个特殊的处理稀疏矩阵分解的库。
+- cuSolver 库函数倾向于使用异步执行。为了保证一个cuSolver函数的工作已经完成，可以使用`cudaDeviceSynchronize() `函数进行同步。
+
+### cuRAND
+与随机数生成有关的库,包含伪随机数（pseudorandom numbers）和准随机数（quasirandom numbers）。
+- [curand](https://docs.nvidia.com/cuda/curand/index.html)
+- cuRand是后向兼容（backward compatible）的，注意cuRAND 和 the CUDA runtime的版本对应
+- 提供了两种API：主机API和设备API。
+
+### cuDNN
+深度神经网络（deep neural networks）
+- 是一个用于深度神经网络的 GPU 加速基元库。cuDNN 为标准例程（如前向和后向卷积、注意力、matmul、池化和规范化）提供高度优化的实现。
+- [cudnn docs](https://docs.nvidia.com/cudnn/index.html)、[cudnn developer](https://developer.nvidia.com/cudnn)

@@ -99,6 +99,10 @@ perf annotate --stdio --symbol=testA
 
 ## GPU 分析工具
 全部工具：https://developer.nvidia.com/tools-overview
+### cuda-gdb
+- [cuda-gdb](https://developer.nvidia.com/cuda-gdb)
+- `-g -G`编译选项
+
 ### Nsight Compute
 - nvprof，计算能力8.0以下使用
 - 注意系统要求（如win11 ws2才支持）：[system-requirements](https://docs.nvidia.com/nsight-compute/ReleaseNotes/index.html#system-requirements)、[unknown-error-on-device-0-when-running-ncu-on-wsl](https://forums.developer.nvidia.com/t/unknown-error-on-device-0-when-running-ncu-on-wsl/313742)
