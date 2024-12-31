@@ -211,7 +211,7 @@ int16x4_t val[2];
 - [移动端arm cpu优化学习笔记第4弹--内联汇编入门](https://zhuanlan.zhihu.com/p/143328317)
 
 ### arm 内联汇编使用
-arm内联汇编的一般格式，[detail](https://gcc.gnu.org/onlinedocs/gcc/Using-Assembly-Language-with-C.html#Using-Assembly-Language-with-C)
+arm内联汇编的一般格式，[detail](https://gcc.gnu.org/onlinedocs/gcc/Using-Assembly-Language-with-C.html#Using-Assembly-Language-with-C)、[docs](https://dillonzq.com/2019/08/c-%E8%AF%AD%E8%A8%80%E5%86%85%E8%81%94%E6%B1%87%E7%BC%96/)
 ``` C
 __asm__ qualifiers ( 
     
