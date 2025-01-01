@@ -324,5 +324,28 @@ ASan 可以检测的内存问题包括：
 - 在并行计算中，使用线程池和任务队列来有效管理线程的创建和销毁。
 
 ## 环境模拟
+### docker
+
+
 ### qemu
-- [WSL2之QEMU安装与使用](https://blog.csdn.net/fangye945a/article/details/121962409)
+[docs](https://www.qemu.org/documentation/)
+
+#### qemu安装ARM
+- [QEMU启动ARM64 Linux内核](https://blog.csdn.net/benkaoya/article/details/129509269)
+- 大致思路是：
+  - 安装qemu-system-aarch64（ARM-64bit）模拟器；
+  - 安装aarch64-linux-gnu（ARM-64bit）交叉编译器；
+  - 交叉编译linux源码，得到ARM64 Linux内核镜像；
+  - 交叉编译busybox源码，使用busybox制作initramfs；
+  - 最后使用qemu-system-aarch64启用ARM64 Linux内核；
+
+## 环境管理/运维
+### 微服务
+- k8s
+
+### python
+- conda
+
+## 其他
+### 内容比较compare
+- [Beyond Compare](https://www.52pojie.cn/thread-1945905-1-1.html)

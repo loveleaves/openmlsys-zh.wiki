@@ -72,6 +72,10 @@
 - 高效性
 - 保序性
 
+## AI 推理框架
+### 移动端
+- [腾讯ncnn](https://github.com/Tencent/ncnn/tree/master/src/layer)
+
 ## 模型部署
 
 ## 分布式训练
